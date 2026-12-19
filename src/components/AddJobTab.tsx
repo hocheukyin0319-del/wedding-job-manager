@@ -39,20 +39,27 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
   onCreateSync,
   onCreateCalendarOnly,
 }) => {
-  const [mode, setMode] = useState<'sync' | 'calendar-only'>('sync');
+  const [mode, setMode] = useState<'sync' | 'calendar-only'>(() => prefill?.mode || 'sync');
 
   // Shared
-  const [dateIso, setDateIso] = useState(getTodayIso());
-  const [colorId, setColorId] = useState('');
+  const [dateIso, setDateIso] = useState(() => prefill?.date || getTodayIso());
+  const [syncColorId, setSyncColorId] = useState(() =>
+    prefill?.vendor && /^(hin|tn)\b/i.test(prefill.vendor) ? '5' : ''
+  );
+  const [calOnlyColorId, setCalOnlyColorId] = useState('');
 
   // Sync mode fields
   const [jobName, setJobName] = useState('');
-  const [vendor, setVendor] = useState('');
+  const [vendor, setVendor] = useState(() => prefill?.vendor || '');
   const [balance, setBalance] = useState('');
   const [note, setNote] = useState('');
-  const [calendarTitle, setCalendarTitle] = useState('');
-  const [calendarTitleTouched, setCalendarTitleTouched] = useState(false);
-  const [skipCalendarIfPrefilled, setSkipCalendarIfPrefilled] = useState(false);
+  const [calendarTitle, setCalendarTitle] = useState(() => prefill?.calendarTitle || '');
+  const [calendarTitleTouched, setCalendarTitleTouched] = useState(() =>
+    Boolean(prefill?.calendarTitle)
+  );
+  const [skipCalendarIfPrefilled, setSkipCalendarIfPrefilled] = useState(() =>
+    Boolean(prefill?.calendarTitle)
+  );
 
   // Calendar-only fields
   const [calOnlyTitle, setCalOnlyTitle] = useState('');
@@ -87,9 +94,9 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
       setCalendarTitle(suggestCalendarTitle(vendor, jobName));
     }
     if (/^(hin|tn)\b/i.test(vendor)) {
-      setColorId('5');
+      setSyncColorId('5');
     } else if (/^(km|kidd)\b/i.test(vendor)) {
-      setColorId('');
+      setSyncColorId('');
     }
   }, [mode, vendor, jobName, calendarTitleTouched]);
 
@@ -118,7 +125,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
           balance: balance.trim(),
           note: note.trim(),
           calendarTitle: calendarTitle.trim() || suggestCalendarTitle(vendor, jobName),
-          colorId,
+          colorId: syncColorId,
           skipCalendar: skipCalendarIfPrefilled,
         });
         setSuccessMsg(
@@ -145,7 +152,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
           endTime,
           location: location.trim(),
           description: description.trim(),
-          colorId,
+          colorId: calOnlyColorId,
         });
         setSuccessMsg(`已新增至日曆 (${calendarSummary || TARGET_CALENDAR_NAME})！`);
         setCalOnlyTitle('');
@@ -296,8 +303,8 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                     日曆顏色
                   </label>
                   <select
-                    value={colorId}
-                    onChange={(e) => setColorId(e.target.value)}
+                    value={syncColorId}
+                    onChange={(e) => setSyncColorId(e.target.value)}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-amber-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
                   >
                     {CALENDAR_COLORS.map((c) => (
@@ -423,9 +430,9 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                     <button
                       key={c.id}
                       type="button"
-                      onClick={() => setColorId(c.id)}
+                      onClick={() => setCalOnlyColorId(c.id)}
                       className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium ${
-                        colorId === c.id
+                        calOnlyColorId === c.id
                           ? 'border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-200'
                           : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-slate-400'
                       }`}

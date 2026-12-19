@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wedding-job-manager-v5';
+const CACHE_NAME = 'wedding-job-manager-v6';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
