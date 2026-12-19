@@ -66,7 +66,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Apply prefill from Tab 3 ("補入 Sheet")
+  // Apply prefill from Tab 3 / Countdown Banner ("補入 Sheet")
   useEffect(() => {
     if (!prefill) return;
     setMode(prefill.mode || 'sync');
@@ -75,23 +75,23 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
     if (prefill.calendarTitle) {
       setCalendarTitle(prefill.calendarTitle);
       setCalendarTitleTouched(true);
-      setSkipCalendarIfPrefilled(true); // Already exists in Calendar!
+      setSkipCalendarIfPrefilled(true);
     }
     onClearPrefill();
   }, [prefill, onClearPrefill]);
 
-  // Auto-suggest Calendar title from Vendor/Name if user hasn't manually edited it
+  // Auto-suggest Calendar title & color only in sync mode
   useEffect(() => {
+    if (mode !== 'sync') return;
     if (!calendarTitleTouched) {
       setCalendarTitle(suggestCalendarTitle(vendor, jobName));
     }
-    // Auto-select yellow (colorId 5) for Hin / TN, default for Kidd/KM
     if (/^(hin|tn)\b/i.test(vendor)) {
       setColorId('5');
     } else if (/^(km|kidd)\b/i.test(vendor)) {
       setColorId('');
     }
-  }, [vendor, jobName, calendarTitleTouched]);
+  }, [mode, vendor, jobName, calendarTitleTouched]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,7 +162,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
   return (
     <div className="space-y-4 pb-8">
       {/* Mode Switcher */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-800 bg-[#121622] p-1.5">
+      <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200/90 bg-white p-1.5 shadow-2xs dark:border-slate-800 dark:bg-[#121622] dark:shadow-none">
         <button
           type="button"
           onClick={() => {
@@ -172,8 +172,8 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
           }}
           className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition ${
             mode === 'sync'
-              ? 'bg-amber-500 text-slate-950 shadow-sm'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-amber-500 text-white shadow-xs dark:text-slate-950'
+              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
           <Layers className="h-4 w-4" />
@@ -183,13 +183,14 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
           type="button"
           onClick={() => {
             setMode('calendar-only');
+            setSkipCalendarIfPrefilled(false);
             setErrorMsg(null);
             setSuccessMsg(null);
           }}
           className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition ${
             mode === 'calendar-only'
-              ? 'bg-sky-500 text-slate-950 shadow-sm'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'bg-sky-500 text-white shadow-xs dark:text-slate-950'
+              : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
           }`}
         >
           <CalendarPlus className="h-4 w-4" />
@@ -198,36 +199,43 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
       </div>
 
       {successMsg && (
-        <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3 text-xs font-semibold text-emerald-300">
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           {successMsg}
         </div>
       )}
 
       {errorMsg && (
-        <div className="rounded-2xl border border-rose-500/40 bg-rose-500/15 px-4 py-3 text-xs font-semibold text-rose-300">
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300">
           {errorMsg}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Date */}
-        <div className="rounded-2xl border border-slate-800 bg-[#121622] p-4 space-y-4">
+        <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#121622] dark:shadow-none">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-400">日期 *</label>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
+              日期 *
+            </label>
             <input
               type="date"
               required
               value={dateIso}
-              onChange={(e) => setDateIso(e.target.value)}
-              className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3.5 py-2.5 text-sm font-semibold text-white focus:border-amber-500 focus:outline-none"
+              onChange={(e) => {
+                setDateIso(e.target.value);
+                if (skipCalendarIfPrefilled) {
+                  setSkipCalendarIfPrefilled(false);
+                  setCalendarTitleTouched(false);
+                }
+              }}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
             />
           </div>
 
           {mode === 'sync' ? (
             <>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                   新人 / Job 名稱 *
                 </label>
                 <input
@@ -236,12 +244,12 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={jobName}
                   onChange={(e) => setJobName(e.target.value)}
                   placeholder="例如：Yanki Billy"
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Vendor (公司 / 主攝)
                 </label>
                 <div className="mb-2 flex flex-wrap gap-1.5">
@@ -252,8 +260,8 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                       onClick={() => setVendor(v)}
                       className={`rounded-xl border px-2.5 py-1 text-xs font-medium transition ${
                         vendor === v
-                          ? 'border-amber-500 bg-amber-500/20 text-amber-300'
-                          : 'border-slate-700/80 bg-[#0b0e16] text-slate-400'
+                          ? 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-500 dark:bg-amber-500/20 dark:text-amber-300'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-slate-400'
                       }`}
                     >
                       {v}
@@ -265,13 +273,13 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={vendor}
                   onChange={(e) => setVendor(e.target.value)}
                   placeholder="選擇上方或自行輸入 Vendor"
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Balance (金額)
                   </label>
                   <input
@@ -280,17 +288,17 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                     value={balance}
                     onChange={(e) => setBalance(e.target.value)}
                     placeholder="3500"
-                    className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3.5 py-2.5 text-sm font-mono text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                     日曆顏色
                   </label>
                   <select
                     value={colorId}
                     onChange={(e) => setColorId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
                   >
                     {CALENDAR_COLORS.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -302,12 +310,12 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-400">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     日曆事件標題 ({calendarSummary || TARGET_CALENDAR_NAME})
                   </label>
                   {skipCalendarIfPrefilled && (
-                    <label className="flex items-center gap-1.5 text-[11px] text-amber-300">
+                    <label className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                       <input
                         type="checkbox"
                         checked={skipCalendarIfPrefilled}
@@ -327,12 +335,12 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                     setCalendarTitleTouched(true);
                   }}
                   placeholder="例如：Hin) Bigday"
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none disabled:opacity-50 dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                   Note (備註)
                 </label>
                 <textarea
@@ -340,14 +348,14 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="例如：OT 200 / Taxi..."
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
             </>
           ) : (
             <>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                   日曆事件標題 *
                 </label>
                 <input
@@ -356,21 +364,23 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={calOnlyTitle}
                   onChange={(e) => setCalOnlyTitle(e.target.value)}
                   placeholder="例如：HOLD) 客戶名 / 商攝 / 個人行程"
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#0b0e16] px-3.5 py-2.5">
-                <span className="text-sm font-medium text-slate-200">全日事件 (All-day)</span>
+              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-[#0b0e16]">
+                <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                  全日事件 (All-day)
+                </span>
                 <button
                   type="button"
                   onClick={() => setIsAllDay((v) => !v)}
                   className={`relative h-6 w-11 rounded-full transition ${
-                    isAllDay ? 'bg-sky-500' : 'bg-slate-700'
+                    isAllDay ? 'bg-sky-500' : 'bg-slate-300 dark:bg-slate-700'
                   }`}
                 >
                   <span
-                    className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
+                    className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-xs transition-transform ${
                       isAllDay ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
@@ -380,32 +390,32 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
               {!isAllDay && (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                       開始時間
                     </label>
                     <input
                       type="time"
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
-                      className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                    <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                       結束時間
                     </label>
                     <input
                       type="time"
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
                     />
                   </div>
                 </div>
               )}
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                   日曆顏色
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -416,8 +426,8 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                       onClick={() => setColorId(c.id)}
                       className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium ${
                         colorId === c.id
-                          ? 'border-sky-400 bg-sky-500/20 text-sky-200'
-                          : 'border-slate-700/80 bg-[#0b0e16] text-slate-400'
+                          ? 'border-sky-400 bg-sky-50 text-sky-700 dark:bg-sky-500/20 dark:text-sky-200'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-slate-400'
                       }`}
                     >
                       <span
@@ -431,7 +441,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                   地點 (選填)
                 </label>
                 <input
@@ -439,12 +449,12 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="酒店 / 場地"
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-500 dark:text-slate-400">
                   說明 (選填)
                 </label>
                 <textarea
@@ -452,7 +462,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="備註詳情..."
-                  className="w-full rounded-xl border border-slate-700/80 bg-[#0b0e16] px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
             </>
@@ -462,7 +472,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
         <button
           type="submit"
           disabled={submitting}
-          className={`flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-slate-950 shadow-lg transition active:scale-[0.98] disabled:opacity-60 ${
+          className={`flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-[0.98] disabled:opacity-60 dark:text-slate-950 ${
             mode === 'sync'
               ? 'bg-amber-500 shadow-amber-500/20'
               : 'bg-sky-500 shadow-sky-500/20'

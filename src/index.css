@@ -1,18 +1,27 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    color-scheme: dark;
-  }
+@custom-variant dark (&:where(.dark, .dark *));
 
-  html,
-  body {
-    background-color: #090b10;
-    color: #f1f5f9;
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: #f6f7f9;
+    color: #0f172a;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC",
       "Helvetica Neue", sans-serif;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #090b10;
+    color: #f1f5f9;
+  }
+
+  body {
+    background-color: inherit;
+    color: inherit;
   }
 }
 
@@ -24,7 +33,6 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Custom subtle scrollbars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
