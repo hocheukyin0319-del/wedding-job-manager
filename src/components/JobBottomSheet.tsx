@@ -12,16 +12,14 @@ import {
   X,
 } from 'lucide-react';
 import type { DriveReceiptFile, JobUpdatePayload, WeddingJob } from '../types';
-import { listReceiptsForMonth, uploadReceiptToDrive } from '../services/googleApi';
+import { listReceiptsForMonth, uploadReceiptToDrive } from '../services/appsScriptApi';
 import { getCurrentMonthKey } from '../utils/format';
 
 interface JobBottomSheetProps {
   job: WeddingJob;
-  accessToken: string;
   vendorOptions: string[];
   onClose: () => void;
   onSave: (rowIndex: number, payload: JobUpdatePayload) => Promise<void>;
-  onAuthError: () => void;
 }
 
 const CHECKBOX_FIELDS: Array<{
@@ -31,23 +29,20 @@ const CHECKBOX_FIELDS: Array<{
   >;
   label: string;
   sub: string;
-  accent: string;
 }> = [
-  { key: 'retouch', label: 'Retouch', sub: '執相完成', accent: 'amber' },
-  { key: 'paid', label: 'Paid', sub: '已收數', accent: 'emerald' },
-  { key: 'serverUploaded', label: 'Server Uploaded', sub: '已上 Server', accent: 'sky' },
-  { key: 'coldBackup', label: 'Cold Backup', sub: '冷備份', accent: 'indigo' },
-  { key: 'rawDelete', label: 'Raw Delete', sub: '已刪 RAW', accent: 'rose' },
-  { key: 'jpgBackup', label: 'JPG Backup', sub: 'JPG 備份', accent: 'teal' },
+  { key: 'retouch', label: 'Retouch', sub: '執相完成' },
+  { key: 'paid', label: 'Paid', sub: '已收數' },
+  { key: 'serverUploaded', label: 'Server Uploaded', sub: '已上 Server' },
+  { key: 'coldBackup', label: 'Cold Backup', sub: '冷備份' },
+  { key: 'rawDelete', label: 'Raw Delete', sub: '已刪 RAW' },
+  { key: 'jpgBackup', label: 'JPG Backup', sub: 'JPG 備份' },
 ];
 
 export const JobBottomSheet: React.FC<JobBottomSheetProps> = ({
   job,
-  accessToken,
   vendorOptions,
   onClose,
   onSave,
-  onAuthError,
 }) => {
   const [form, setForm] = useState<JobUpdatePayload>({
     retouch: job.retouch,
@@ -80,12 +75,10 @@ export const JobBottomSheet: React.FC<JobBottomSheetProps> = ({
     const loadReceipts = async () => {
       setLoadingReceipts(true);
       try {
-        const files = await listReceiptsForMonth(accessToken, monthKey);
+        const files = await listReceiptsForMonth(monthKey);
         if (active) setReceipts(files);
-      } catch (err) {
-        if ((err as Error).name === 'AuthExpiredError') {
-          onAuthError();
-        }
+      } catch {
+        // ignore list errors silently
       } finally {
         if (active) setLoadingReceipts(false);
       }
@@ -94,7 +87,7 @@ export const JobBottomSheet: React.FC<JobBottomSheetProps> = ({
     return () => {
       active = false;
     };
-  }, [accessToken, monthKey, onAuthError]);
+  }, [monthKey]);
 
   const toggleCheckbox = (
     key: keyof Pick<
@@ -140,16 +133,12 @@ export const JobBottomSheet: React.FC<JobBottomSheetProps> = ({
     try {
       const uploadedList: DriveReceiptFile[] = [];
       for (const file of Array.from(files)) {
-        const uploaded = await uploadReceiptToDrive(accessToken, file, monthKey, prefix);
+        const uploaded = await uploadReceiptToDrive(file, monthKey, prefix);
         uploadedList.push(uploaded);
       }
       setReceipts((prev) => [...uploadedList, ...prev]);
     } catch (err) {
-      if ((err as Error).name === 'AuthExpiredError') {
-        onAuthError();
-      } else {
-        setUploadError((err as Error).message || '上傳失敗');
-      }
+      setUploadError((err as Error).message || '上傳失敗');
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';

@@ -1,15 +1,11 @@
 export const GOOGLE_SHEET_ID = '10I6xHswwtwO1i1kt8GjELg_j_SNMILpOHJlnLHuM7dE';
 export const SHEET_TAB = '2026-2027';
-export const GOOGLE_CLIENT_ID =
-  '336737583321-mafi2oqjvh5r0qu4q7hp9bp8a5373nf6.apps.googleusercontent.com';
 export const TARGET_CALENDAR_NAME = 'CheukYin Ho';
 export const DRIVE_ROOT_FOLDER_NAME = 'Wedding_Receipts';
 
-export const GOOGLE_SCOPES = [
-  'https://www.googleapis.com/auth/spreadsheets',
-  'https://www.googleapis.com/auth/calendar',
-  'https://www.googleapis.com/auth/drive',
-].join(' ');
+// Zero-login Google Apps Script Web App endpoint (runs permanently as hocheukyin0319@gmail.com)
+export const APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbxKqP0_m_xYuX8hRNlqXFENhrlHVlmjn6xubxOw2H9_mIcZsZ0qX9QdfuurChZbInvZ3Q/exec';
 
 export const DEFAULT_VENDORS = [
   'Hin (Ming)',

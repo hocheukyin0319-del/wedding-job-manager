@@ -1,11 +1,9 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   Briefcase,
   Camera,
   Loader2,
-  LogIn,
-  LogOut,
   PlusCircle,
   RefreshCw,
 } from 'lucide-react';
@@ -18,38 +16,23 @@ import type {
   WeddingJob,
 } from './types';
 import {
-  clearStoredToken,
-  loadStoredToken,
-  requestGoogleAccessToken,
-  type StoredToken,
-} from './services/googleAuth';
-import {
-  appendSheetJob,
-  AuthExpiredError,
-  createCalendarEvent,
-  fetchCalendarEvents,
-  fetchSheetJobs,
-  resolveCalendarId,
+  addCalendarOnly,
+  addJobSync,
+  fetchAllData,
   updateSheetJob,
-} from './services/googleApi';
+} from './services/appsScriptApi';
 import { JobsTab } from './components/JobsTab';
 import { AddJobTab } from './components/AddJobTab';
 import { StatsTab } from './components/StatsTab';
 import { JobBottomSheet } from './components/JobBottomSheet';
 
 export function App() {
-  const [token, setToken] = useState<StoredToken | null>(() => loadStoredToken());
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-
   const [activeTab, setActiveTab] = useState<ActiveTab>('jobs');
   const [jobs, setJobs] = useState<WeddingJob[]>([]);
-  const [nextEmptyRow, setNextEmptyRow] = useState<number>(2);
-  const [calendarId, setCalendarId] = useState<string>('primary');
   const [calendarSummary, setCalendarSummary] = useState<string>(TARGET_CALENDAR_NAME);
   const [calendarEvents, setCalendarEvents] = useState<CalendarEventItem[]>([]);
 
-  const [loadingData, setLoadingData] = useState(false);
+  const [loadingData, setLoadingData] = useState(true);
   const [dataError, setDataError] = useState<string | null>(null);
   const [selectedJob, setSelectedJob] = useState<WeddingJob | null>(null);
   const [addPrefill, setAddPrefill] = useState<AddPrefill | null>(null);
@@ -62,68 +45,24 @@ export function App() {
     }, 3000);
   }, []);
 
-  const handleAuthExpired = useCallback(() => {
-    clearStoredToken();
-    setToken(null);
-    setSelectedJob(null);
-    setAuthError('Google 登入已過期，請重新點擊登入。');
+  const syncAllData = useCallback(async () => {
+    setLoadingData(true);
+    setDataError(null);
+    try {
+      const res = await fetchAllData();
+      setJobs(res.jobs);
+      setCalendarSummary(res.calendarSummary);
+      setCalendarEvents(res.calendarEvents);
+    } catch (err) {
+      setDataError((err as Error).message || '讀取資料失敗，請按右上角重新整理');
+    } finally {
+      setLoadingData(false);
+    }
   }, []);
 
-  const syncAllData = useCallback(
-    async (accessToken: string) => {
-      setLoadingData(true);
-      setDataError(null);
-      try {
-        const [sheetRes, calInfo] = await Promise.all([
-          fetchSheetJobs(accessToken),
-          resolveCalendarId(accessToken),
-        ]);
-        setJobs(sheetRes.jobs);
-        setNextEmptyRow(sheetRes.nextEmptyRow);
-        setCalendarId(calInfo.id);
-        setCalendarSummary(calInfo.summary);
-
-        const events = await fetchCalendarEvents(accessToken, calInfo.id);
-        setCalendarEvents(events);
-      } catch (err) {
-        if (err instanceof AuthExpiredError || (err as Error).name === 'AuthExpiredError') {
-          handleAuthExpired();
-        } else {
-          setDataError((err as Error).message || '讀取資料失敗');
-        }
-      } finally {
-        setLoadingData(false);
-      }
-    },
-    [handleAuthExpired]
-  );
-
   useEffect(() => {
-    if (token?.accessToken) {
-      syncAllData(token.accessToken);
-    }
-  }, [token, syncAllData]);
-
-  const handleSignIn = async () => {
-    setAuthLoading(true);
-    setAuthError(null);
-    try {
-      const saved = await requestGoogleAccessToken('consent');
-      setToken(saved);
-    } catch (err) {
-      setAuthError((err as Error).message || 'Google 登入失敗');
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleSignOut = () => {
-    clearStoredToken();
-    setToken(null);
-    setJobs([]);
-    setCalendarEvents([]);
-    setSelectedJob(null);
-  };
+    syncAllData();
+  }, [syncAllData]);
 
   const vendorOptions = useMemo(() => {
     const set = new Set<string>(DEFAULT_VENDORS);
@@ -134,17 +73,12 @@ export function App() {
   }, [jobs]);
 
   const handleSaveJob = async (rowIndex: number, payload: JobUpdatePayload) => {
-    if (!token) return;
     try {
-      await updateSheetJob(token.accessToken, rowIndex, payload);
+      await updateSheetJob(rowIndex, payload);
       showToast('已更新 Google Sheet！');
-      await syncAllData(token.accessToken);
+      await syncAllData();
     } catch (err) {
-      if (err instanceof AuthExpiredError || (err as Error).name === 'AuthExpiredError') {
-        handleAuthExpired();
-      } else {
-        setDataError((err as Error).message || '儲存失敗');
-      }
+      setDataError((err as Error).message || '儲存失敗');
       throw err;
     }
   };
@@ -159,34 +93,9 @@ export function App() {
     colorId: string;
     skipCalendar?: boolean;
   }) => {
-    if (!token) return;
-    try {
-      await appendSheetJob(token.accessToken, nextEmptyRow, {
-        name: data.name,
-        dateIso: data.dateIso,
-        balance: data.balance,
-        vendor: data.vendor,
-        note: data.note,
-      });
-
-      if (!data.skipCalendar) {
-        await createCalendarEvent(token.accessToken, calendarId, {
-          summary: data.calendarTitle,
-          dateIso: data.dateIso,
-          isAllDay: true,
-          description: [data.name, data.vendor, data.note].filter(Boolean).join('\n'),
-          colorId: data.colorId || undefined,
-        });
-      }
-
-      showToast(data.skipCalendar ? '已補入 Sheet！' : '已同步新增 Sheet + Calendar！');
-      await syncAllData(token.accessToken);
-    } catch (err) {
-      if (err instanceof AuthExpiredError || (err as Error).name === 'AuthExpiredError') {
-        handleAuthExpired();
-      }
-      throw err;
-    }
+    await addJobSync(data);
+    showToast(data.skipCalendar ? '已補入 Sheet！' : '已同步新增 Sheet + Calendar！');
+    await syncAllData();
   };
 
   const handleCreateCalendarOnly = async (data: {
@@ -199,66 +108,10 @@ export function App() {
     description: string;
     colorId: string;
   }) => {
-    if (!token) return;
-    try {
-      await createCalendarEvent(token.accessToken, calendarId, data);
-      showToast('已新增至日曆！');
-      await syncAllData(token.accessToken);
-    } catch (err) {
-      if (err instanceof AuthExpiredError || (err as Error).name === 'AuthExpiredError') {
-        handleAuthExpired();
-      }
-      throw err;
-    }
+    await addCalendarOnly(data);
+    showToast('已新增至日曆！');
+    await syncAllData();
   };
-
-  // Sign-In Screen
-  if (!token) {
-    return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center bg-[#090b10] px-6 text-center">
-        <div className="w-full max-w-sm rounded-3xl border border-slate-800/90 bg-[#121622] p-7 shadow-2xl">
-          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-400">
-            <Camera className="h-8 w-8" />
-          </div>
-          <h1 className="text-2xl font-black tracking-tight text-white">Wedding Job Manager</h1>
-          <p className="mt-2 text-xs leading-relaxed text-slate-400">
-            同步管理 <span className="font-semibold text-slate-200">{SHEET_TAB}</span> 工作表、
-            <span className="font-semibold text-slate-200">{TARGET_CALENDAR_NAME}</span> 日曆與
-            Drive 收據。
-          </p>
-
-          {authError && (
-            <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-2 text-xs text-rose-300">
-              {authError}
-            </div>
-          )}
-
-          <button
-            type="button"
-            disabled={authLoading}
-            onClick={handleSignIn}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition active:scale-[0.98] disabled:opacity-60"
-          >
-            {authLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                正在開啟 Google 授權...
-              </>
-            ) : (
-              <>
-                <LogIn className="h-4 w-4" />
-                使用 Google 帳號登入
-              </>
-            )}
-          </button>
-
-          <p className="mt-4 text-[11px] text-slate-500">
-            僅讀取及寫入你的 Sheets、Calendar 與 Drive 收據資料夾，絕不改動 _CalSnapshot 或現有格式。
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-[100dvh] bg-[#090b10] text-slate-100">
@@ -279,25 +132,16 @@ export function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              disabled={loadingData}
-              onClick={() => syncAllData(token.accessToken)}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-[#121622] text-slate-300 active:scale-95 disabled:opacity-50"
-              aria-label="重新整理"
-            >
-              <RefreshCw className={`h-4 w-4 ${loadingData ? 'animate-spin text-amber-400' : ''}`} />
-            </button>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-[#121622] text-slate-400 active:scale-95"
-              aria-label="登出"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={loadingData}
+            onClick={() => syncAllData()}
+            className="flex h-9 items-center gap-1.5 rounded-xl border border-slate-800 bg-[#121622] px-3 text-xs font-semibold text-slate-300 active:scale-95 disabled:opacity-50"
+            aria-label="重新整理"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loadingData ? 'animate-spin text-amber-400' : ''}`} />
+            同步
+          </button>
         </div>
       </header>
 
@@ -383,11 +227,9 @@ export function App() {
       {selectedJob && (
         <JobBottomSheet
           job={selectedJob}
-          accessToken={token.accessToken}
           vendorOptions={vendorOptions}
           onClose={() => setSelectedJob(null)}
           onSave={handleSaveJob}
-          onAuthError={handleAuthExpired}
         />
       )}
     </div>

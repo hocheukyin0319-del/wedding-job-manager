@@ -1,6 +1,6 @@
-const CACHE_NAME = 'wedding-job-manager-v1';
+const CACHE_NAME = 'wedding-job-manager-v2';
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
@@ -20,15 +20,14 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Never cache Google API or OAuth requests
   if (
     url.hostname.includes('googleapis.com') ||
-    url.hostname.includes('accounts.google.com')
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('script.googleusercontent.com')
   ) {
     return;
   }
 
-  // Network-first with cache fallback for same-origin app shell assets
   if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(request)
