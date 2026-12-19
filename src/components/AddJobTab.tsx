@@ -228,7 +228,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   setCalendarTitleTouched(false);
                 }
               }}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-amber-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
             />
           </div>
 
@@ -244,7 +244,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={jobName}
                   onChange={(e) => setJobName(e.target.value)}
                   placeholder="例如：Yanki Billy"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
 
@@ -273,7 +273,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={vendor}
                   onChange={(e) => setVendor(e.target.value)}
                   placeholder="選擇上方或自行輸入 Vendor"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
 
@@ -288,7 +288,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                     value={balance}
                     onChange={(e) => setBalance(e.target.value)}
                     placeholder="3500"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                   />
                 </div>
                 <div>
@@ -298,7 +298,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   <select
                     value={colorId}
                     onChange={(e) => setColorId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-amber-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
                   >
                     {CALENDAR_COLORS.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -335,7 +335,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                     setCalendarTitleTouched(true);
                   }}
                   placeholder="例如：Hin) Bigday"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none disabled:opacity-50 dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none disabled:opacity-50 dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
 
@@ -348,7 +348,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="例如：OT 200 / Taxi..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-amber-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
             </>
@@ -364,7 +364,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={calOnlyTitle}
                   onChange={(e) => setCalOnlyTitle(e.target.value)}
                   placeholder="例如：HOLD) 客戶名 / 商攝 / 個人行程"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
 
@@ -397,7 +397,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                       type="time"
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
                     />
                   </div>
                   <div>
@@ -408,7 +408,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                       type="time"
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white"
                     />
                   </div>
                 </div>
@@ -449,7 +449,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="酒店 / 場地"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
 
@@ -462,7 +462,7 @@ export const AddJobTab: React.FC<AddJobTabProps> = ({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="備註詳情..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-500 focus:bg-white dark:focus:bg-[#0b0e16] focus:outline-none dark:border-slate-700/80 dark:bg-[#0b0e16] dark:text-white dark:placeholder-slate-500"
                 />
               </div>
             </>

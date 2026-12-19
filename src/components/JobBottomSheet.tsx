@@ -355,7 +355,7 @@ export const JobBottomSheet: React.FC<JobBottomSheetProps> = ({
                 value={form.balance}
                 onChange={(e) => setForm((prev) => ({ ...prev, balance: e.target.value }))}
                 placeholder="3500"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#141925] dark:text-white"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-amber-500 focus:bg-white dark:focus:bg-[#141925] focus:outline-none dark:border-slate-700/80 dark:bg-[#141925] dark:text-white"
               />
             </div>
             <div>
@@ -365,7 +365,7 @@ export const JobBottomSheet: React.FC<JobBottomSheetProps> = ({
               <select
                 value={form.vendor}
                 onChange={(e) => setForm((prev) => ({ ...prev, vendor: e.target.value }))}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-amber-500 focus:bg-white focus:outline-none dark:border-slate-700/80 dark:bg-[#141925] dark:text-white"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-amber-500 focus:bg-white dark:focus:bg-[#141925] focus:outline-none dark:border-slate-700/80 dark:bg-[#141925] dark:text-white"
               >
                 <option value="">(未指定)</option>
                 {Array.from(new Set([...vendorOptions, form.vendor].filter(Boolean))).map((v) => (
