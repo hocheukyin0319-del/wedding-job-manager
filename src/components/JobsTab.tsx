@@ -147,7 +147,7 @@ export const JobsTab: React.FC<JobsTabProps> = ({
               </div>
               <p className="mt-0.5 truncate text-sm font-bold text-slate-900 dark:text-white">
                 {nextBigday.event.startDate.slice(5)}
-                {nextBigday.parsed ? ` (${nextBigday.parsed.weekday})` : ''} ·{' '}
+                {nextBigday.parsed ? ` (${nextBigday.parsed.weekdayShort})` : ''} ·{' '}
                 {nextBigday.event.summary}
               </p>
             </div>
@@ -251,13 +251,6 @@ export const JobsTab: React.FC<JobsTabProps> = ({
       ) : (
         <div className="space-y-3">
           {filteredJobs.map((job) => {
-            const isAllCoreDone = job.paid && job.retouch;
-            const dateBoxStyle = isAllCoreDone
-              ? 'border-emerald-200 bg-emerald-50/90 text-emerald-700 dark:border-emerald-500/35 dark:bg-emerald-500/10 dark:text-emerald-300'
-              : !job.paid
-                ? 'border-rose-200 bg-rose-50/90 text-rose-700 dark:border-rose-500/35 dark:bg-rose-500/10 dark:text-rose-300'
-                : 'border-amber-200 bg-amber-50/90 text-amber-700 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-300';
-
             const statusItems = [
               { label: 'Retouch', done: job.retouch },
               { label: 'Paid', done: job.paid },
@@ -270,19 +263,21 @@ export const JobsTab: React.FC<JobsTabProps> = ({
                 onClick={() => onSelectJob(job)}
                 className="flex w-full items-center gap-3.5 rounded-3xl border border-slate-200/80 bg-white p-3.5 text-left shadow-xs transition active:scale-[0.985] hover:border-slate-300 dark:border-slate-800/90 dark:bg-[#121622] dark:shadow-none dark:hover:border-slate-700"
               >
-                {/* Large Date Square */}
-                <div
-                  className={`flex w-[64px] shrink-0 flex-col items-center justify-center rounded-2xl border px-1 py-2 ${dateBoxStyle}`}
-                >
-                  <span className="text-[11px] font-semibold opacity-90">
-                    {job.date ? `${job.date.month}月` : '日期'}
-                  </span>
-                  <span className="my-0.5 text-2xl leading-none font-black tracking-tight text-slate-900 dark:text-white">
-                    {job.date ? String(job.date.day).padStart(2, '0') : '--'}
-                  </span>
-                  <span className="text-[10px] font-medium opacity-80">
-                    {job.date ? `${job.date.weekday}` : ''}
-                  </span>
+                {/* Two-tone Calendar-Leaf Date Box */}
+                <div className="flex w-[74px] shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs dark:border-slate-700/80 dark:bg-[#15171c] dark:shadow-none">
+                  <div className="border-b border-amber-200/80 bg-amber-50/90 py-1 text-center font-mono text-[10px] font-extrabold tracking-tight text-amber-700 dark:border-amber-500/20 dark:bg-[#2b2412] dark:text-[#facc15]">
+                    {job.date
+                      ? `${job.date.year} - ${String(job.date.month).padStart(2, '0')}`
+                      : '----'}
+                  </div>
+                  <div className="flex flex-col items-center justify-center py-1.5">
+                    <span className="text-[24px] leading-none font-black tracking-tight text-amber-600 dark:text-[#facc15]">
+                      {job.date ? String(job.date.day).padStart(2, '0') : '--'}
+                    </span>
+                    <span className="mt-0.5 text-[11px] font-semibold text-slate-400 dark:text-slate-400">
+                      {job.date ? `(${job.date.weekdayShort})` : ''}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Right Content */}

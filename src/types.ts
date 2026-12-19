@@ -5,6 +5,7 @@ export interface ParsedDate {
   day: number; // 1-31
   monthKey: string; // YYYY-MM
   weekday: string; // 週日..週六
+  weekdayShort: string; // Sun..Sat
   timestamp: number;
 }
 

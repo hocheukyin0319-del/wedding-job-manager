@@ -1,6 +1,7 @@
 import type { ParsedDate } from '../types';
 
 const WEEKDAYS = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export function pad2(n: number): string {
   return String(n).padStart(2, '0');
@@ -17,6 +18,7 @@ export function buildParsedDate(year: number, month: number, day: number): Parse
     day,
     monthKey: `${year}-${pad2(month)}`,
     weekday: WEEKDAYS[d.getDay()],
+    weekdayShort: WEEKDAYS_EN[d.getDay()],
     timestamp: d.getTime(),
   };
 }
