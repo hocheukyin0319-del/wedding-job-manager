@@ -23,6 +23,7 @@ type FilterKey = 'all' | 'unpaid' | 'unretouched' | 'unuploaded' | 'unbacked';
 interface JobsTabProps {
   jobs: WeddingJob[];
   calendarEvents: CalendarEventItem[];
+  hideMoney: boolean;
   onSelectJob: (job: WeddingJob) => void;
   onQuickAddFromBigday: (prefill: AddPrefill) => void;
 }
@@ -46,6 +47,7 @@ function diffDaysFromToday(targetIso: string, todayIso: string): number {
 export const JobsTab: React.FC<JobsTabProps> = ({
   jobs,
   calendarEvents,
+  hideMoney,
   onSelectJob,
   onQuickAddFromBigday,
 }) => {
@@ -228,12 +230,14 @@ export const JobsTab: React.FC<JobsTabProps> = ({
         })}
       </div>
 
-      {/* Count & Subtotal Strip */}
+      {/* Count & Subtotal Strip (Subtotal hidden by default when hideMoney is ON) */}
       <div className="flex items-center justify-between px-1 text-xs text-slate-500 dark:text-slate-400">
         <span>共 {filteredJobs.length} 個 Job</span>
-        <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
-          小計 {formatHKD(filteredTotalBalance)}
-        </span>
+        {!hideMoney && (
+          <span className="font-mono font-semibold text-slate-700 dark:text-slate-300">
+            小計 {formatHKD(filteredTotalBalance)}
+          </span>
+        )}
       </div>
 
       {/* Large Date Square Job Cards */}
@@ -295,9 +299,11 @@ export const JobsTab: React.FC<JobsTabProps> = ({
                       )}
                     </div>
 
-                    <div className="shrink-0 font-mono text-sm font-bold text-slate-900 dark:text-white">
-                      {job.balanceNum > 0 ? formatHKD(job.balanceNum) : job.balance || '-'}
-                    </div>
+                    {!hideMoney && (
+                      <div className="shrink-0 font-mono text-sm font-bold text-slate-900 dark:text-white">
+                        {job.balanceNum > 0 ? formatHKD(job.balanceNum) : job.balance || '-'}
+                      </div>
+                    )}
                   </div>
 
                   {/* Clean 2-Tag Status Row: Retouch & Paid */}

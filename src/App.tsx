@@ -3,6 +3,8 @@ import {
   BarChart3,
   Briefcase,
   Camera,
+  Eye,
+  EyeOff,
   Loader2,
   Moon,
   PlusCircle,
@@ -29,6 +31,7 @@ import { StatsTab } from './components/StatsTab';
 import { JobBottomSheet } from './components/JobBottomSheet';
 
 const THEME_STORAGE_KEY = 'wjm_theme';
+const HIDE_MONEY_STORAGE_KEY = 'wjm_hide_money';
 
 export function App() {
   const [isDark, setIsDark] = useState<boolean>(() => {
@@ -36,6 +39,15 @@ export function App() {
       return localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
     } catch {
       return false;
+    }
+  });
+
+  const [hideMoney, setHideMoney] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(HIDE_MONEY_STORAGE_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
     }
   });
 
@@ -67,6 +79,14 @@ export function App() {
       metaTheme.setAttribute('content', isDark ? '#090b10' : '#f6f7f9');
     }
   }, [isDark]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(HIDE_MONEY_STORAGE_KEY, hideMoney ? 'true' : 'false');
+    } catch {
+      // ignore storage errors
+    }
+  }, [hideMoney]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -175,6 +195,20 @@ export function App() {
           <div className="flex items-center gap-1.5">
             <button
               type="button"
+              onClick={() => setHideMoney((v) => !v)}
+              className={`flex h-9 w-9 items-center justify-center rounded-xl border active:scale-95 ${
+                hideMoney
+                  ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300'
+                  : 'border-slate-200/90 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-[#121622] dark:text-slate-300'
+              }`}
+              aria-label={hideMoney ? '顯示所有金額' : '隱藏所有金額'}
+              title={hideMoney ? '顯示所有金額' : '隱藏所有金額'}
+            >
+              {hideMoney ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsDark((d) => !d)}
               className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-slate-50 text-slate-600 active:scale-95 dark:border-slate-800 dark:bg-[#121622] dark:text-amber-300"
               aria-label={isDark ? '切換至淺色模式' : '切換至深色模式'}
@@ -218,6 +252,7 @@ export function App() {
               <JobsTab
                 jobs={jobs}
                 calendarEvents={calendarEvents}
+                hideMoney={hideMoney}
                 onSelectJob={(job) => setSelectedJob(job)}
                 onQuickAddFromBigday={handleQuickAddFromBigday}
               />
@@ -238,6 +273,7 @@ export function App() {
               <StatsTab
                 jobs={jobs}
                 calendarEvents={calendarEvents}
+                hideMoney={hideMoney}
                 onSelectJob={(job) => setSelectedJob(job)}
                 onQuickAddFromBigday={handleQuickAddFromBigday}
               />
@@ -286,6 +322,7 @@ export function App() {
         <JobBottomSheet
           job={selectedJob}
           vendorOptions={vendorOptions}
+          hideMoney={hideMoney}
           onClose={() => setSelectedJob(null)}
           onSave={handleSaveJob}
         />

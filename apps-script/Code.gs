@@ -151,10 +151,13 @@ function handleUpdateJob(payload) {
   sheet
     .getRange(rowIndex, 8, 1, 2)
     .setValues([[Boolean(payload.coldBackup), Boolean(payload.rawDelete)]]);
+  const balRaw = String(payload.balance || '').trim();
+  const balVal = balRaw !== '' && !isNaN(Number(balRaw)) ? Number(balRaw) : balRaw;
+
   sheet.getRange(rowIndex, 12, 1, 4).setValues([
     [
       Boolean(payload.jpgBackup),
-      String(payload.balance || ''),
+      balVal,
       String(payload.claim || ''),
       String(payload.vendor || ''),
     ],
@@ -180,6 +183,9 @@ function handleAddJobSync(payload) {
   const sheetDateStr =
     parts.length === 3 ? parts[0] + '/' + parts[1] + '/' + parts[2] : dateIso;
 
+  const balRaw = String(payload.balance || '').trim();
+  const balVal = balRaw !== '' && !isNaN(Number(balRaw)) ? Number(balRaw) : balRaw;
+
   sheet.getRange(targetRow, 1, 1, 6).setValues([
     [
       String(payload.name || '').trim(),
@@ -191,10 +197,13 @@ function handleAddJobSync(payload) {
     ],
   ]);
   sheet.getRange(targetRow, 8, 1, 2).setValues([[false, false]]);
-  sheet
-    .getRange(targetRow, 12, 1, 2)
-    .setValues([[false, String(payload.balance || '').trim()]]);
+  sheet.getRange(targetRow, 12, 1, 2).setValues([[false, balVal]]);
   sheet.getRange(targetRow, 15).setValue(String(payload.vendor || '').trim());
+
+  // Render the 6 boolean cells as real Google Sheets tickboxes (not TRUE/FALSE text)
+  sheet.getRange(targetRow, 3, 1, 3).insertCheckboxes();
+  sheet.getRange(targetRow, 8, 1, 2).insertCheckboxes();
+  sheet.getRange(targetRow, 12, 1, 1).insertCheckboxes();
 
   let createdEventId = null;
   if (!payload.skipCalendar) {

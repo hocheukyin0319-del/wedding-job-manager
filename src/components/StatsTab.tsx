@@ -3,8 +3,10 @@ import {
   AlertCircle,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   PlusCircle,
 } from 'lucide-react';
 import type { AddPrefill, CalendarEventItem, WeddingJob } from '../types';
@@ -22,6 +24,7 @@ import {
 interface StatsTabProps {
   jobs: WeddingJob[];
   calendarEvents: CalendarEventItem[];
+  hideMoney: boolean;
   onSelectJob: (job: WeddingJob) => void;
   onQuickAddFromBigday: (prefill: AddPrefill) => void;
 }
@@ -29,10 +32,12 @@ interface StatsTabProps {
 export const StatsTab: React.FC<StatsTabProps> = ({
   jobs,
   calendarEvents,
+  hideMoney,
   onSelectJob,
   onQuickAddFromBigday,
 }) => {
   const [monthKey, setMonthKey] = useState(getCurrentMonthKey());
+  const [financeExpanded, setFinanceExpanded] = useState(false);
   const todayIso = getTodayIso();
 
   const stats = useMemo(() => {
@@ -221,69 +226,91 @@ export const StatsTab: React.FC<StatsTabProps> = ({
         </div>
       </section>
 
-      {/* Financial & Workflow Summary */}
-      <section className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-[#121622] dark:shadow-none">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-            Sheet 月度財務與後期進度
-          </h3>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            {stats.monthJobs.length} 筆紀錄
+      {/* Financial & Workflow Summary (Collapsed by default) */}
+      <section className="rounded-3xl border border-slate-200/80 bg-white shadow-xs dark:border-slate-800 dark:bg-[#121622] dark:shadow-none">
+        <button
+          type="button"
+          onClick={() => setFinanceExpanded((v) => !v)}
+          className="flex w-full items-center justify-between px-4 py-3.5 text-left active:opacity-80"
+        >
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              Sheet 月度財務與後期進度
+            </h3>
+            <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+              {stats.monthJobs.length} 筆紀錄
+            </span>
+          </div>
+          <span className="flex items-center gap-1 text-xs font-semibold text-slate-400">
+            <span>{financeExpanded ? '收起' : '展開'}</span>
+            {financeExpanded ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
           </span>
-        </div>
+        </button>
 
-        <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-2xl border border-slate-200/70 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-[#0c1018]">
-            <div className="text-[10px] text-slate-500 dark:text-slate-400">總 Balance</div>
-            <div className="mt-1 font-mono text-sm font-bold text-slate-900 dark:text-white">
-              {formatHKD(stats.totalBalance)}
+        {financeExpanded && (
+          <div className="space-y-4 border-t border-slate-100 px-4 pt-3.5 pb-4 dark:border-slate-800/80">
+            <div className="grid grid-cols-3 gap-2">
+              <div className="rounded-2xl border border-slate-200/70 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-[#0c1018]">
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">總 Balance</div>
+                <div className="mt-1 font-mono text-sm font-bold text-slate-900 dark:text-white">
+                  {hideMoney ? '••••' : formatHKD(stats.totalBalance)}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-2.5 dark:border-emerald-500/25 dark:bg-emerald-500/10">
+                <div className="text-[10px] text-emerald-700 dark:text-emerald-300/80">已收數</div>
+                <div className="mt-1 font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">
+                  {hideMoney ? '••••' : formatHKD(stats.paidBalance)}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-2.5 dark:border-rose-500/25 dark:bg-rose-500/10">
+                <div className="text-[10px] text-rose-700 dark:text-rose-300/80">待收數</div>
+                <div className="mt-1 font-mono text-sm font-bold text-rose-700 dark:text-rose-300">
+                  {hideMoney ? '••••' : formatHKD(stats.unpaidBalance)}
+                </div>
+              </div>
             </div>
-          </div>
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-2.5 dark:border-emerald-500/25 dark:bg-emerald-500/10">
-            <div className="text-[10px] text-emerald-700 dark:text-emerald-300/80">已收數</div>
-            <div className="mt-1 font-mono text-sm font-bold text-emerald-700 dark:text-emerald-300">
-              {formatHKD(stats.paidBalance)}
-            </div>
-          </div>
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-2.5 dark:border-rose-500/25 dark:bg-rose-500/10">
-            <div className="text-[10px] text-rose-700 dark:text-rose-300/80">待收數</div>
-            <div className="mt-1 font-mono text-sm font-bold text-rose-700 dark:text-rose-300">
-              {formatHKD(stats.unpaidBalance)}
-            </div>
-          </div>
-        </div>
 
-        {(stats.totalOt > 0 || stats.totalTaxi !== 0) && (
-          <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-[#0c1018]">
-            <span className="text-slate-500 dark:text-slate-400">Note 參考附加費</span>
-            <div className="flex items-center gap-3 font-mono font-semibold">
-              <span className="text-amber-600 dark:text-amber-300">OT {formatHKD(stats.totalOt)}</span>
-              <span className="text-sky-600 dark:text-sky-300">Taxi {formatHKD(stats.totalTaxi)}</span>
+            {(stats.totalOt > 0 || stats.totalTaxi !== 0) && (
+              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-xs dark:bg-[#0c1018]">
+                <span className="text-slate-500 dark:text-slate-400">Note 參考附加費</span>
+                <div className="flex items-center gap-3 font-mono font-semibold">
+                  <span className="text-amber-600 dark:text-amber-300">
+                    OT {hideMoney ? '••••' : formatHKD(stats.totalOt)}
+                  </span>
+                  <span className="text-sky-600 dark:text-sky-300">
+                    Taxi {hideMoney ? '••••' : formatHKD(stats.totalTaxi)}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* 6 Workflow Counters */}
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: '執相', val: stats.workflowCounts.retouch },
+                { label: '收數', val: stats.workflowCounts.paid },
+                { label: '交檔', val: stats.workflowCounts.serverUploaded },
+                { label: '冷備份', val: stats.workflowCounts.coldBackup },
+                { label: '刪 RAW', val: stats.workflowCounts.rawDelete },
+                { label: 'JPG 備份', val: stats.workflowCounts.jpgBackup },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50 px-2.5 py-2 text-xs dark:border-slate-800/80 dark:bg-[#0c1018]"
+                >
+                  <span className="text-slate-500 dark:text-slate-400">{item.label}</span>
+                  <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                    {item.val}/{stats.monthJobs.length}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         )}
-
-        {/* 6 Workflow Counters */}
-        <div className="grid grid-cols-3 gap-2">
-          {[
-            { label: '執相', val: stats.workflowCounts.retouch },
-            { label: '收數', val: stats.workflowCounts.paid },
-            { label: '交檔', val: stats.workflowCounts.serverUploaded },
-            { label: '冷備份', val: stats.workflowCounts.coldBackup },
-            { label: '刪 RAW', val: stats.workflowCounts.rawDelete },
-            { label: 'JPG 備份', val: stats.workflowCounts.jpgBackup },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50 px-2.5 py-2 text-xs dark:border-slate-800/80 dark:bg-[#0c1018]"
-            >
-              <span className="text-slate-500 dark:text-slate-400">{item.label}</span>
-              <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                {item.val}/{stats.monthJobs.length}
-              </span>
-            </div>
-          ))}
-        </div>
       </section>
 
       {/* Bigday <-> Sheet Pairing Detail List */}
@@ -347,9 +374,11 @@ export const StatsTab: React.FC<StatsTabProps> = ({
                     )}
                   </div>
                   <div className="flex shrink-0 items-center gap-2 font-mono">
-                    <span className="font-bold text-slate-900 dark:text-white">
-                      {job.balanceNum > 0 ? formatHKD(job.balanceNum) : '-'}
-                    </span>
+                    {!hideMoney && (
+                      <span className="font-bold text-slate-900 dark:text-white">
+                        {job.balanceNum > 0 ? formatHKD(job.balanceNum) : '-'}
+                      </span>
+                    )}
                     <span
                       className={
                         job.paid
@@ -402,9 +431,11 @@ export const StatsTab: React.FC<StatsTabProps> = ({
                     <span className="ml-2 text-slate-500 dark:text-slate-400">{job.vendor}</span>
                   )}
                 </div>
-                <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
-                  {job.balanceNum > 0 ? formatHKD(job.balanceNum) : '-'}
-                </span>
+                {!hideMoney && (
+                  <span className="font-mono font-bold text-slate-800 dark:text-slate-200">
+                    {job.balanceNum > 0 ? formatHKD(job.balanceNum) : '-'}
+                  </span>
+                )}
               </button>
             ))}
           </div>

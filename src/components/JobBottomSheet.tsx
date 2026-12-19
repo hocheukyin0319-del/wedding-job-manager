@@ -18,6 +18,7 @@ import { getCurrentMonthKey } from '../utils/format';
 interface JobBottomSheetProps {
   job: WeddingJob;
   vendorOptions: string[];
+  hideMoney: boolean;
   onClose: () => void;
   onSave: (rowIndex: number, payload: JobUpdatePayload) => Promise<void>;
 }
@@ -41,6 +42,7 @@ const CHECKBOX_FIELDS: Array<{
 export const JobBottomSheet: React.FC<JobBottomSheetProps> = ({
   job,
   vendorOptions,
+  hideMoney,
   onClose,
   onSave,
 }) => {
@@ -350,7 +352,7 @@ export const JobBottomSheet: React.FC<JobBottomSheetProps> = ({
                 Balance (金額)
               </label>
               <input
-                type="text"
+                type={hideMoney ? 'password' : 'text'}
                 inputMode="numeric"
                 value={form.balance}
                 onChange={(e) => setForm((prev) => ({ ...prev, balance: e.target.value }))}
