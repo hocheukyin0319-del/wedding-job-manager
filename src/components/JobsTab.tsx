@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDownUp, CheckCircle2, Circle, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { WeddingJob } from '../types';
-import { formatHKD, parseNoteExtras } from '../utils/format';
+import { formatHKD } from '../utils/format';
 
 type FilterKey = 'all' | 'unpaid' | 'unretouched' | 'unuploaded' | 'unbacked';
 
@@ -149,8 +149,7 @@ export const JobsTab: React.FC<JobsTabProps> = ({ jobs, onSelectJob }) => {
       ) : (
         <div className="space-y-3">
           {filteredJobs.map((job) => {
-            const extras = parseNoteExtras(job.note);
-            const isAllCoreDone = job.paid && job.retouch && job.serverUploaded;
+            const isAllCoreDone = job.paid && job.retouch;
             const dateBoxStyle = isAllCoreDone
               ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
               : !job.paid
@@ -158,12 +157,8 @@ export const JobsTab: React.FC<JobsTabProps> = ({ jobs, onSelectJob }) => {
                 : 'border-amber-500/35 bg-amber-500/10 text-amber-300';
 
             const statusItems = [
-              { label: '執相', done: job.retouch },
-              { label: '收數', done: job.paid },
-              { label: '交檔', done: job.serverUploaded },
-              { label: '冷備', done: job.coldBackup },
-              { label: '刪RAW', done: job.rawDelete },
-              { label: 'JPG', done: job.jpgBackup },
+              { label: 'Retouch', done: job.retouch },
+              { label: 'Paid', done: job.paid },
             ];
 
             return (
@@ -171,11 +166,11 @@ export const JobsTab: React.FC<JobsTabProps> = ({ jobs, onSelectJob }) => {
                 key={job.rowIndex}
                 type="button"
                 onClick={() => onSelectJob(job)}
-                className="flex w-full items-stretch gap-3.5 rounded-3xl border border-slate-800/90 bg-[#121622] p-3.5 text-left shadow-sm transition active:scale-[0.985] hover:border-slate-700"
+                className="flex w-full items-center gap-3.5 rounded-3xl border border-slate-800/90 bg-[#121622] p-3.5 text-left shadow-sm transition active:scale-[0.985] hover:border-slate-700"
               >
                 {/* Large Date Square */}
                 <div
-                  className={`flex w-[68px] shrink-0 flex-col items-center justify-center rounded-2xl border px-1 py-2 ${dateBoxStyle}`}
+                  className={`flex w-[64px] shrink-0 flex-col items-center justify-center rounded-2xl border px-1 py-2 ${dateBoxStyle}`}
                 >
                   <span className="text-[11px] font-semibold opacity-85">
                     {job.date ? `${job.date.month}月` : '日期'}
@@ -189,66 +184,37 @@ export const JobsTab: React.FC<JobsTabProps> = ({ jobs, onSelectJob }) => {
                 </div>
 
                 {/* Right Content */}
-                <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <h3 className="truncate text-base font-bold text-white">
                         {job.name || '(未命名)'}
                       </h3>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-                        {job.vendor && (
-                          <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-300">
-                            {job.vendor}
-                          </span>
-                        )}
-                        {extras.ot > 0 && (
-                          <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
-                            OT {extras.ot}
-                          </span>
-                        )}
-                        {extras.taxi !== 0 && (
-                          <span className="rounded-md bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-sky-300">
-                            Taxi {extras.taxi}
-                          </span>
-                        )}
-                      </div>
+                      {job.vendor && (
+                        <p className="mt-0.5 truncate text-xs text-slate-400">{job.vendor}</p>
+                      )}
                     </div>
 
-                    <div className="shrink-0 text-right">
-                      <div className="font-mono text-sm font-bold text-white">
-                        {job.balanceNum > 0 ? formatHKD(job.balanceNum) : job.balance || '-'}
-                      </div>
-                      <span
-                        className={`text-[10px] font-semibold ${
-                          job.paid ? 'text-emerald-400' : 'text-rose-400'
-                        }`}
-                      >
-                        {job.paid ? '已收數' : '待收數'}
-                      </span>
+                    <div className="shrink-0 font-mono text-sm font-bold text-white">
+                      {job.balanceNum > 0 ? formatHKD(job.balanceNum) : job.balance || '-'}
                     </div>
                   </div>
 
-                  {job.note && (
-                    <p className="line-clamp-1 text-xs text-slate-400">
-                      {job.note.replace(/\n+/g, ' · ')}
-                    </p>
-                  )}
-
-                  {/* 6-Checkbox Status Row */}
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  {/* Clean 2-Tag Status Row: Retouch & Paid */}
+                  <div className="flex items-center gap-2">
                     {statusItems.map((st) => (
                       <span
                         key={st.label}
-                        className={`inline-flex items-center gap-0.5 rounded-lg px-1.5 py-0.5 text-[10px] font-medium ${
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold ${
                           st.done
                             ? 'bg-emerald-500/15 text-emerald-300'
-                            : 'bg-slate-800/70 text-slate-500'
+                            : 'bg-slate-800/80 text-slate-400'
                         }`}
                       >
                         {st.done ? (
-                          <CheckCircle2 className="h-2.5 w-2.5" />
+                          <CheckCircle2 className="h-3.5 w-3.5" />
                         ) : (
-                          <Circle className="h-2.5 w-2.5" />
+                          <Circle className="h-3.5 w-3.5" />
                         )}
                         {st.label}
                       </span>
