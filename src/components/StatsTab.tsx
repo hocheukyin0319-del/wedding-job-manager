@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  PlusCircle,
 } from 'lucide-react';
 import type { AddPrefill, CalendarEventItem, WeddingJob } from '../types';
 import {
@@ -446,14 +445,26 @@ export const StatsTab: React.FC<StatsTabProps> = ({
                     已配對
                   </span>
                 ) : (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onQuickAddFromBigday({
+                        date: event.startDate,
+                        vendor: inferVendorFromCalendarTitle(event.summary),
+                        calendarTitle: event.summary,
+                        mode: 'sync',
+                      })
+                    }
+                    title={`補入 Google Sheet (${event.startDate})`}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 transition hover:bg-amber-100 active:scale-95 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                  >
                     <AlertCircle className="h-3.5 w-3.5" />
                     未入 Sheet
-                  </span>
+                  </button>
                 )}
               </div>
 
-              {job ? (
+              {job && (
                 <button
                   type="button"
                   onClick={() => onSelectJob(job)}
@@ -485,22 +496,6 @@ export const StatsTab: React.FC<StatsTabProps> = ({
                       {job.paid ? '已收' : '未收'}
                     </span>
                   </div>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onQuickAddFromBigday({
-                      date: event.startDate,
-                      vendor: inferVendorFromCalendarTitle(event.summary),
-                      calendarTitle: event.summary,
-                      mode: 'sync',
-                    })
-                  }
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 py-2 text-xs font-semibold text-amber-700 active:scale-[0.98] dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300"
-                >
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  一鍵補入 Sheet ({event.startDate})
                 </button>
               )}
             </div>
