@@ -29,6 +29,25 @@ interface StatsTabProps {
   onQuickAddFromBigday: (prefill: AddPrefill) => void;
 }
 
+type VendorGroup = 'all' | 'Kidd' | 'Hin' | 'TN' | 'other';
+
+function classifyVendorGroup(vendor: string, calendarTitle?: string): Exclude<VendorGroup, 'all'> {
+  const v = vendor.trim();
+  const t = (calendarTitle || '').trim();
+  if (/^(km|kidd)\b/i.test(v) || /^(kidd|km)\s*\)/i.test(t)) return 'Kidd';
+  if (/^hin\b/i.test(v) || /^hin\s*\)/i.test(t)) return 'Hin';
+  if (/^tn\b/i.test(v) || /^tn\s*\)/i.test(t)) return 'TN';
+  return 'other';
+}
+
+const VENDOR_FILTER_OPTIONS: { key: VendorGroup; label: string }[] = [
+  { key: 'all', label: '全部' },
+  { key: 'Kidd', label: 'Kidd' },
+  { key: 'Hin', label: 'Hin' },
+  { key: 'TN', label: 'TN' },
+  { key: 'other', label: '其他' },
+];
+
 export const StatsTab: React.FC<StatsTabProps> = ({
   jobs,
   calendarEvents,
@@ -38,6 +57,7 @@ export const StatsTab: React.FC<StatsTabProps> = ({
 }) => {
   const [monthKey, setMonthKey] = useState(getCurrentMonthKey());
   const [financeExpanded, setFinanceExpanded] = useState(false);
+  const [vendorFilter, setVendorFilter] = useState<VendorGroup>('all');
   const todayIso = getTodayIso();
 
   const stats = useMemo(() => {
@@ -115,6 +135,45 @@ export const StatsTab: React.FC<StatsTabProps> = ({
     stats.totalBigdays > 0 ? Math.round((stats.completedBigdays / stats.totalBigdays) * 100) : 0;
   const pairProgressPct =
     stats.totalBigdays > 0 ? Math.round((stats.pairedBigdays / stats.totalBigdays) * 100) : 0;
+
+  const { vendorCounts, filteredBigdayPairs, filteredSheetOnlyJobs } = useMemo(() => {
+    const counts: Record<VendorGroup, number> = {
+      all: stats.bigdayPairs.length,
+      Kidd: 0,
+      Hin: 0,
+      TN: 0,
+      other: 0,
+    };
+
+    const pairedWithGroup = stats.bigdayPairs.map((pair) => {
+      const group = classifyVendorGroup(pair.job?.vendor || '', pair.event.summary);
+      counts[group] += 1;
+      return { pair, group };
+    });
+
+    const filteredPairs =
+      vendorFilter === 'all'
+        ? pairedWithGroup.map((x) => x.pair)
+        : pairedWithGroup.filter((x) => x.group === vendorFilter).map((x) => x.pair);
+
+    const filteredSheetOnly =
+      vendorFilter === 'all'
+        ? stats.sheetOnlyJobs
+        : stats.sheetOnlyJobs.filter((job) => classifyVendorGroup(job.vendor) === vendorFilter);
+
+    return {
+      vendorCounts: counts,
+      filteredBigdayPairs: filteredPairs,
+      filteredSheetOnlyJobs: filteredSheetOnly,
+    };
+  }, [stats.bigdayPairs, stats.sheetOnlyJobs, vendorFilter]);
+
+  const activeVendorLabel =
+    VENDOR_FILTER_OPTIONS.find((opt) => opt.key === vendorFilter)?.label || vendorFilter;
+
+  const visibleVendorOptions = VENDOR_FILTER_OPTIONS.filter(
+    (opt) => opt.key !== 'other' || vendorCounts.other > 0 || vendorFilter === 'other'
+  );
 
   return (
     <div className="space-y-4 pb-8">
@@ -315,16 +374,53 @@ export const StatsTab: React.FC<StatsTabProps> = ({
 
       {/* Bigday <-> Sheet Pairing Detail List */}
       <section className="space-y-2.5">
-        <h3 className="px-1 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-          本月 Bigday 配對清單
-        </h3>
+        <div className="space-y-2 px-1">
+          <h3 className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+            本月 Bigday 配對清單
+          </h3>
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Vendor 篩選">
+            {visibleVendorOptions.map((opt) => {
+              const isActive = vendorFilter === opt.key;
+              const count = vendorCounts[opt.key];
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setVendorFilter(opt.key)}
+                  className={
+                    isActive
+                      ? 'inline-flex items-center gap-1 rounded-full bg-amber-500 px-3 py-1 text-xs font-bold text-white shadow-xs transition active:scale-95 dark:text-slate-950'
+                      : 'inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 transition active:scale-95 dark:border-slate-800 dark:bg-[#121622] dark:text-slate-300'
+                  }
+                >
+                  <span>{opt.label}</span>
+                  <span
+                    className={
+                      isActive
+                        ? 'font-mono text-[11px] opacity-90'
+                        : 'font-mono text-[11px] text-slate-400 dark:text-slate-500'
+                    }
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {stats.bigdayPairs.length === 0 ? (
           <div className="rounded-2xl border border-slate-200/80 bg-white py-8 text-center text-xs text-slate-400 shadow-2xs dark:border-slate-800 dark:bg-[#121622] dark:text-slate-500 dark:shadow-none">
             本月日曆暫無 Bigday 事件
           </div>
+        ) : filteredBigdayPairs.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200/80 bg-white py-8 text-center text-xs text-slate-400 shadow-2xs dark:border-slate-800 dark:bg-[#121622] dark:text-slate-500 dark:shadow-none">
+            本月暫無 {activeVendorLabel} 的 Bigday 配對紀錄
+          </div>
         ) : (
-          stats.bigdayPairs.map(({ event, job, isPastOrToday }) => (
+          filteredBigdayPairs.map(({ event, job, isPastOrToday }) => (
             <div
               key={event.id}
               className="space-y-2 rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-[#121622] dark:shadow-none"
@@ -412,12 +508,12 @@ export const StatsTab: React.FC<StatsTabProps> = ({
         )}
 
         {/* Sheet-only rows in this month */}
-        {stats.sheetOnlyJobs.length > 0 && (
+        {filteredSheetOnlyJobs.length > 0 && (
           <div className="space-y-2 pt-2">
             <h4 className="px-1 text-xs font-semibold tracking-wider text-slate-400 uppercase dark:text-slate-500">
               僅 Sheet 紀錄 (未對應日曆 Bigday)
             </h4>
-            {stats.sheetOnlyJobs.map((job) => (
+            {filteredSheetOnlyJobs.map((job) => (
               <button
                 key={job.rowIndex}
                 type="button"
